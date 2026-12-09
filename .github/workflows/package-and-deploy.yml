@@ -14,7 +14,7 @@ jobs:
     #if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write  # create tags and GitHub releases
       id-token: write  # required for NuGet trusted publishing (OIDC)
 
     steps:
@@ -42,3 +42,15 @@ jobs:
 
     - name: Push generated package to NuGet
       run: dotnet nuget push ./CSharpModelsToTypeScript/package/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+    - name: Create GitHub release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ steps.getversion.outputs.version }}
+      run: |
+        if gh release view "v$VERSION" > /dev/null 2>&1; then
+          echo "Release v$VERSION already exists, skipping"
+        else
+          gh release create "v$VERSION" ./CSharpModelsToTypeScript/package/*.nupkg \
+            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        fi
