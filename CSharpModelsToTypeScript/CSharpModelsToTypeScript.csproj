@@ -7,7 +7,11 @@
 
   <ItemGroup>
     <None Remove="package\**" />
-	<None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CSharpModelsToTypeScript.Tests" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,7 +27,13 @@
     <ToolCommandName>csharptotypescript</ToolCommandName>
     <PackageOutputPath>./package</PackageOutputPath>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-	<PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>A .NET tool that generates TypeScript interfaces and enums from your C# models, records and enums, using Roslyn to parse the source.</Description>
+    <PackageTags>typescript;codegen;roslyn;dotnet-tool;models;dto</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/colinnuk/csharp-models-to-typescript</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/colinnuk/csharp-models-to-typescript</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
 </Project>
