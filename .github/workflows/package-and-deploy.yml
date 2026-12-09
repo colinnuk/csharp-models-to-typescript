@@ -13,6 +13,9 @@ jobs:
   build:
     #if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # create tags and GitHub releases
+      id-token: write  # required for NuGet trusted publishing (OIDC)
 
     steps:
     - name: Check out Code 
@@ -31,5 +34,23 @@ jobs:
     - name: Build dotnet 
       run: dotnet build --configuration release /p:Version=${{ steps.getversion.outputs.version }} /p:AssemblyVersion=${{ steps.getversion.outputs.version }} /p:InformationalVersion=${{ steps.gitversion.outputs.InformationalVersion }} --no-restore
 
-    - name: Push generated package to Github Packages
-      run: dotnet nuget push ./CSharpModelsToTypeScript/package/*.nupkg --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/colinnuk/index.json --skip-duplicate
+    - name: NuGet login (OIDC trusted publishing)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
+    - name: Push generated package to NuGet
+      run: dotnet nuget push ./CSharpModelsToTypeScript/package/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+    - name: Create GitHub release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ steps.getversion.outputs.version }}
+      run: |
+        if gh release view "v$VERSION" > /dev/null 2>&1; then
+          echo "Release v$VERSION already exists, skipping"
+        else
+          gh release create "v$VERSION" ./CSharpModelsToTypeScript/package/*.nupkg \
+            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        fi
